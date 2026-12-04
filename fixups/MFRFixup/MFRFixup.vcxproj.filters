@@ -60,6 +60,9 @@
     <Filter Include="Source Files\Intercepts\CopyFiles">
       <UniqueIdentifier>{8901a70a-4e66-47a1-9f76-c53de640783c}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source Files\Intercepts\GetInformation">
+      <UniqueIdentifier>{90fe1516-15e6-45ba-beb9-fcc08c2a0bba}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="framework.h">
@@ -303,6 +306,9 @@
     </ClCompile>
     <ClCompile Include="DeviceIoControl.cpp">
       <Filter>Source Files\Intercepts\IoCtl</Filter>
+    </ClCompile>
+    <ClCompile Include="GetFileInformationByName.cpp">
+      <Filter>Source Files\Intercepts\GetInformation</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
