@@ -637,10 +637,30 @@ BOOL Cow(Json_Debug_Levels debugRequestLevel, std::wstring from, std::wstring to
 bool IsCreateForChange(DWORD desiredAccess, DWORD creationDisposition, DWORD flagsAndAttributes)
 {
     // Check desiredAccess versus Generic Access Rights (ACCESS_MASK) values
-    if ((desiredAccess & (GENERIC_WRITE | GENERIC_ALL | MAXIMUM_ALLOWED | DELETE | WRITE_DAC | WRITE_OWNER)) != 0)
+    if ((desiredAccess & (GENERIC_WRITE | GENERIC_ALL ) != 0)
     {
         return true;
     }
+    // Check desiredAccess versus the individual File Access Rights
+    if ((desiredAccess & (FILE_WRITE_DATA | FILE_APPEND_DATA | FILE_WRITE_ATTRIBUTES | FILE_WRITE_EA | FILE_DELETE_CHILD)) != 0)
+    {
+        return true;
+    }
+
+
+    // Check desiredAccess versus other Access Rights
+    // ACCESS_SEVURITY_RIGHTS doesn't directly mean a change, but it might.
+    if ((desiredAccess & (DELETE | WRITE_DAC | WRITE_OWNER | ACCESS_SYSTEM_SECURITY)) != 0)
+    {
+        return true;
+    }
+
+    // Check versus the new type, which means give me whatever you can.
+    if ((desiredAccess & MAXIMUM_ALLOWED) != 0)
+    {
+        return true;
+    })
+
     // Composite masks must not be tested with a plain AND: FILE_GENERIC_WRITE contains STANDARD_RIGHTS_WRITE
     // (== READ_CONTROL) and SYNCHRONIZE, FILE_ALL_ACCESS contains all read bits. Testing them with "& != 0"
     // turned read-only opens (e.g. FILE_READ_ATTRIBUTES, FILE_GENERIC_READ) into write cases.
@@ -649,16 +669,14 @@ bool IsCreateForChange(DWORD desiredAccess, DWORD creationDisposition, DWORD fla
     {
         return true;
     }
-    // Check desiredAccess versus the individual File Access Rights that modify (FILE_ADD_FILE == FILE_WRITE_DATA,
-    // FILE_ADD_SUBDIRECTORY == FILE_APPEND_DATA)
-    if ((desiredAccess & (FILE_WRITE_DATA | FILE_APPEND_DATA | FILE_WRITE_EA | FILE_WRITE_ATTRIBUTES | FILE_DELETE_CHILD)) != 0)
-    {
-        return true;
-    }
+ 
     // Check creationdisposition on request  note: this isn't a bitmask!
-    if ( creationDisposition == CREATE_ALWAYS || 
+    if (creationDisposition == FILE_SUPERSEDE ||
+        creationDisposition == FILE_OVERWRITE ||
+        creationDisposition == FILE_OVERWRITE_IF ||
+        creationDisposition == CREATE_ALWAYS ||
         creationDisposition == (CREATE_ALWAYS | TRUNCATE_EXISTING) ||
-         creationDisposition == CREATE_NEW )
+        creationDisposition == CREATE_NEW )
     {
         return true;
     }
