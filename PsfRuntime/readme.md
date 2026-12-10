@@ -5,8 +5,8 @@ The PSF Runtime serves several purposes.
 * * Any child process gets the PSF Runtime injected into it. 
 * * If requested, child processes of the created process are terminated upon completion of the created process. 
 * Currently Disabled: It provides an intercept for detouring `SetDllDirectory` and `AddDllDirectory[A/W]` to fix up path information.
-* It is responsible for loading and parsing the `config.json` DOM as well as loading any configured fixup dlls for the current executable. 
-* Finally, it exposes a set of utility functions collectively referred to as the "PSF Framework" for use by the individual fixup dlls. This includes helpers for interop with the Detours library, functions for querying information about the current package/app id, and a set of functions for querying information from the `config.json` DOM. See [psf_runtime.h](../include/psf_runtime.h) for a more complete idea of this API surface as well as [psf_config.h](../include/psf_config.h) for an idea of how the JSON data is exposed.
+* It is responsible for loading and parsing the `PsfConfig.json` DOM as well as loading any configured fixup dlls for the current executable. 
+* Finally, it exposes a set of utility functions collectively referred to as the "PSF Framework" for use by the individual fixup dlls. This includes helpers for interop with the Detours library, functions for querying information about the current package/app id, and a set of functions for querying information from the `PsfConfig.json` DOM. See [psf_runtime.h](../include/psf_runtime.h) for a more complete idea of this API surface as well as [psf_config.h](../include/psf_config.h) for an idea of how the JSON data is exposed.
 
 ## Processes to be fixed up
 To ensure that all processes that require fixups are handled, PsfRuntime intercepts the processes creation API CreateProcess.  
@@ -79,7 +79,7 @@ The PSF Runtime then calls `PSFInitialize` within a Detours transaction, failing
 > TIP: In most cases you can leverage the `PSF_DEFINE_EXPORTS` macro to define/export these functions for you with the correct names. See [here](../Authoring.md#fixup-loading) for more information
 
 ## Runtime Requirements
-As a part of its initialization, the PSF Runtime queries information about its environment that it then caches for later use. A few examples include parsing the `config.json`, caching the path to the package root, and caching the package name, among a couple other things. If any of these steps fail, e.g. because something is not present/cannot be found or any other failure, then the PSF Runtime dll will fail to load, which likely means that the process fails to start. Note that this implies the requirement that the application be running with package identity. There have been past conversations on adding support for a "debug" mode that works around this restriction (e.g. by using a fake package name, executable directory as the package root, etc.), but its benefit is questionable and has not yet been implemented.
+As a part of its initialization, the PSF Runtime queries information about its environment that it then caches for later use. A few examples include parsing the `PsfConfig.json`, caching the path to the package root, and caching the package name, among a couple other things. If any of these steps fail, e.g. because something is not present/cannot be found or any other failure, then the PSF Runtime dll will fail to load, which likely means that the process fails to start. Note that this implies the requirement that the application be running with package identity. There have been past conversations on adding support for a "debug" mode that works around this restriction (e.g. by using a fake package name, executable directory as the package root, etc.), but its benefit is questionable and has not yet been implemented.
 
 ## Targeted Intercepts
 The following table lists the APIs are target for interception by this module, along with the purpose of the intercept.
@@ -114,13 +114,13 @@ The following table lists the APIs are target for interception by this module, a
 | Synchronization | CreateMutexEx | Yes | Logging only |
 | Synchronization | OpenMutexW | No | Logging only |
 
- All intercepts provide debug console port logging based on the PSF logging level set in the config.json file. "Logging Only"" intercepts  do not impact functionality and typically need PSF logging set at the Debug_Maximum level to produce any logging.
+ All intercepts provide debug console port logging based on the PSF logging level set in the PsfConfig.json file. "Logging Only"" intercepts  do not impact functionality and typically need PSF logging set at the Debug_Maximum level to produce any logging.
 
 ## Example Situations
 
 ### Example 1: Add runtime to all child apps except console apps
 Often an application package will have many different executable process, and it is tedious to repeat the same fixup dlls for every one of them.
-Therefore it is very common to create the config.json file processes section to inject the same configuration into any process running inside the container without having to list each of them by using the Regex wildcard string for the executable name.
+Therefore it is very common to create the PsfConfig.json file processes section to inject the same configuration into any process running inside the container without having to list each of them by using the Regex wildcard string for the executable name.
 However, there are situations where we don't want the injection:
 
 * We wouldn't have PsfRuntime inject a PsfRuntime in a PsfLauncher (as it will load the runtime itself).

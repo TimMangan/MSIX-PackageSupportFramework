@@ -1,8 +1,8 @@
 # PSF Launcher
 
 The PSF Launcher acts as a wrapper for the application, it injects the `psfRuntime` to the application process and then activates it. 
-To configure it, change the entry point of the app in the `AppxManifest.xml` and add a new `config.json` file to the package as shown below;<br/>
-Based on the manifest's application ID, the `psfLauncher` looks for the app's launch configuration in the `config.json`.  The `config.json` can specify multiple application configurations via the applications array.  Each element maps the unique app ID to an executable which the `psfLauncher` will activate, using the Detours library to inject the `psfRuntime` library into the app process.  The app element must include the app executable.  It may optionally include a custom working directory, which otherwise defaults to Windows\System32.
+To configure it, change the entry point of the app in the `AppxManifest.xml` and add a new `PsfConfig.json` file to the package as shown below;<br/>
+Based on the manifest's application ID, the `psfLauncher` looks for the app's launch configuration in the `PsfConfig.json`.  The `PsfConfig.json` can specify multiple application configurations via the applications array.  Each element maps the unique app ID to an executable which the `psfLauncher` will activate, using the Detours library to inject the `psfRuntime` library into the app process.  The app element must include the app executable.  It may optionally include a custom working directory, which otherwise defaults to Windows\System32.
 
 PSF Launcher also supports running an additional "monitor" app, intended for PsfMonitor. You use PsfMonitor to view the output in conjuction with TraceFixup injection configured to output to events.
 
@@ -29,7 +29,7 @@ If you are not interested in fixing the PSF, you would be better served to inclu
 
 The other option in debugging, for developers, is to use one of the waitForDebugger options:
 
-* To cause a breakpoint at the beginning of PsfLauncher, add the waitForDebugger: true option to PsfLauncher Application config in the config.json file. You **do not** need to add the WaitForDebuggerXxx.dll module to the package.
+* To cause a breakpoint at the beginning of PsfLauncher, add the waitForDebugger: true option to PsfLauncher Application config in the PsfConfig.json file. You **do not** need to add the WaitForDebuggerXxx.dll module to the package.
 * To cause a breakpoint at the beginning of the target application, add the WaitForDebugger fixup to the process configuration of the desired process. In this case you **do** need to add the WaitForDebuggerXxx.dll module to the package. The breakpoint will occur when the WaitForDebuggerXxx.dll file is being initialized during it's injection.  When multiple fixups are defined for the process, the WaitForDebugger.dll will be injected as the first of the "fixup" dlls, no matter which order they are listed in the json.
 
 ## About PsfLauncher and Processes needing elevation
@@ -73,9 +73,9 @@ and that process does not use any fixups, it is possible to achieve this without
 in that case the `allowElevation` capability will need to be added to the AppXManifest.xml file.
 
 ## Configuration
-PSF Launcher uses a config.json file to configure the behavior.
+PSF Launcher uses a PsfConfig.json file to configure the behavior.
 This file is normally placed in the root folder of the package, however it may be put anywhere in the package.
-Should an application happen to also have a file named config.json, a syntax check will be made to ensure the found file is for the PSF.
+Should an application happen to also have a file named PsfConfig.json, a syntax check will be made to ensure the found file is for the PSF.
 
 
 ### Example 1 - Package using FileRedirectionFixup
@@ -95,7 +95,7 @@ Given an application package with an `AppxManifest.xml` file containing the foll
 </Package>
 ```
 
-A possible `config.json` example that includes fixups would be:
+A possible `PsfConfig.json` example that includes fixups would be:
 
 ```json
 {
@@ -197,7 +197,7 @@ Given an application package with an `AppxManifest.xml` file containing the foll
 </Package>
 ```
 
-A possible `config.json` example that uses the Trace Fixup along with PsfMonitor would be:
+A possible `PsfConfig.json` example that uses the Trace Fixup along with PsfMonitor would be:
 
 ```json
 {
@@ -419,7 +419,7 @@ So if it is important to restrict a user from running multiple copies of a FullT
 | applications | id |  Use the value of the `Id` attribute of the `Application` element in the package manifest. |
 | applications | waitForDebugger | (Optional, default=false) Boolean. This option is for debugging of the launcher itself and is only available in debug builds of the launcher, it is silently ignored if present in a release build. When set to true, the launcher will wait to receive a signal that a debugger has attached to the process. The wait occurs immediately after reading enough of the json file to detect this setting, before processing other settings, launching scripts, monitor, and target. |
 | applications | executable | The path to the executable that you want to start. This path is typically specified relative to the package root folder. In most cases, you can get this value from your package manifest file before you modify it. It's the value of the `Executable` attribute of the `Application` element. Pseudo-variables and Environment variables are supported for this path. |
-| applications | arguments | (Optional) Command line arguments for the executable.  If the PsfLauncher.exe receives any arguments, these will be appended to the command line after those from the config.json file. Pseudo-variables and Environment variables are supported in the arguments. |
+| applications | arguments | (Optional) Command line arguments for the executable.  If the PsfLauncher.exe receives any arguments, these will be appended to the command line after those from the PsfConfig.json file. Pseudo-variables and Environment variables are supported in the arguments. |
 | applications | workingDirectory | (Optional) A path to use as the working directory of the application that starts. This is typically a relative path of the package root folder, however full paths may be specified. If you don't set this value, the operating system uses the `System32` directory as the application's working directory. If you supply a value in the form of an empty string, it will use the directory of the referenced executable. Pseudo-variables and Environment variables are supported in the workingDirectory. |
 | applications | preventMultipleInstances | (Optional) Boolean. When set to true, the launcher will check if another copy of the target application is already running. When prevented, the user will see a popup dialog notification. Not specifying this entry or setting it to false will have no effect on the launcher. |
 | applications | monitor | (Optional) If present, the monitor identifies a secondary program that is to be launched prior to starting the primary application.  A good example might be `PsfMonitor.exe`.  The monitor configuration consists of the following items: |
@@ -448,7 +448,7 @@ So if it is important to restrict a user from running multiple copies of a FullT
 | fixups | dll | Package-relative path to the fixup, .msix/.appx  to load. |
 | fixups | config | (Optional) Controls how the fixup dl behaves. The exact format of this value varies on a fixup-by-fixup basis as each fixup can interpret this "blob" as it wants. |
 
-The `applications`, `processes`, and `fixups` keys are arrays. That means that you can use the config.json file to specify more than one application, process, and fixup DLL.
+The `applications`, `processes`, and `fixups` keys are arrays. That means that you can use the PsfConfig.json file to specify more than one application, process, and fixup DLL.
 
 An entry in `processes` has a value named `executable`, the value for which should be formed as a RegEx string to match the name of an executable process without path or file extension. The launcher will expect Windows SDK std:: library RegEx ECMAList syntax for the RegEx string.
 
@@ -463,20 +463,20 @@ The PSF Launcher supports the use of two special purpose "pseudo-variables". The
 
 ### PsfLauncher Additional Requirements
 PsfLauncher will expect to find, under certain conditions, additional script files with specific names located in the package:
-* [StartingScriptWrapper.ps1] This script file is required if the config.json includes either a `StartScript` or `EndScript` entry.
-* [StartMenuCmdScriptWrapper.ps1] This script file is required if the `executable` file listed for an application entry of the `config.json` file references a file with a "`.cmd`" or "`.bat`" file extension.
-* [StartMenuCmdShellLaunchWrapperScript.ps1] This script file is required if the `executable` file listed for an application entry of the `config.json` file references a file that does NOT end in one of these file extensions: "`.exe`", "`.cmd`", or "`.bat`".
+* [StartingScriptWrapper.ps1] This script file is required if the PsfConfig.json includes either a `StartScript` or `EndScript` entry.
+* [StartMenuCmdScriptWrapper.ps1] This script file is required if the `executable` file listed for an application entry of the `PsfConfig.json` file references a file with a "`.cmd`" or "`.bat`" file extension.
+* [StartMenuCmdShellLaunchWrapperScript.ps1] This script file is required if the `executable` file listed for an application entry of the `PsfConfig.json` file references a file that does NOT end in one of these file extensions: "`.exe`", "`.cmd`", or "`.bat`".
 
-These script wrapper files may be placed anywhere in the package or on a network share available to all users, although traditionally they are placed either in the root folder of the package or in the same folder as the executable file listed in the config.json application.
+These script wrapper files may be placed anywhere in the package or on a network share available to all users, although traditionally they are placed either in the root folder of the package or in the same folder as the executable file listed in the PsfConfig.json application.
 
 ### Will Launched Processes run in the container?
-By default, processes created by the existance of an application entry of the `config.json` file with an application executable value that is an `.exe` file type, and it's child processes, all run inside the container. (This is a change in 2021.11.02 release, previously exe files not located inside the package ran outside of the container).
+By default, processes created by the existance of an application entry of the `PsfConfig.json` file with an application executable value that is an `.exe` file type, and it's child processes, all run inside the container. (This is a change in 2021.11.02 release, previously exe files not located inside the package ran outside of the container).
 
-The  `StartScript` and `EndScript` script referenced in a `config.json` application will always run inside of the container.  The launcher will use a powershell process to accomplish this.  
+The  `StartScript` and `EndScript` script referenced in a `PsfConfig.json` application will always run inside of the container.  The launcher will use a powershell process to accomplish this.  
 
-Starting with the 2021.11.02 release, `CMD/BAT` scripts listed as the config.json application executable value, will now also run inside the container. A powershell process will be used to inject the cmd/bat script back into the container.  This solution will not work on end-user systems that are not on 21h1 OS release.  Consider using the launcher from prior PSF versions for back-rev client systems (where the cmd\bat will run outside of the container).
+Starting with the 2021.11.02 release, `CMD/BAT` scripts listed as the PsfConfig.json application executable value, will now also run inside the container. A powershell process will be used to inject the cmd/bat script back into the container.  This solution will not work on end-user systems that are not on 21h1 OS release.  Consider using the launcher from prior PSF versions for back-rev client systems (where the cmd\bat will run outside of the container).
 
-Starting with the 2021.11.02 release, the Other `non-exe` file types listed as the config.json application executable value will be executed using the default file association for the file type on the end-user system.  If the executable file associated with the default action is a windows exe, it will run inside the container; if it is a console app (such as hh.exe that is the normal default to display .chm files) it will run outside of the container and an extra cmd window will appear visible to the end-user.  A powershell process will be used to inject the cmd/bat script back into the container.  This solution will not work on end-user systems that are not on 21h1 OS release.  Consider using the launcher from prior PSF versions for back-rev client systems (where the cmd\bat will run outside of the container).
+Starting with the 2021.11.02 release, the Other `non-exe` file types listed as the PsfConfig.json application executable value will be executed using the default file association for the file type on the end-user system.  If the executable file associated with the default action is a windows exe, it will run inside the container; if it is a console app (such as hh.exe that is the normal default to display .chm files) it will run outside of the container and an extra cmd window will appear visible to the end-user.  A powershell process will be used to inject the cmd/bat script back into the container.  This solution will not work on end-user systems that are not on 21h1 OS release.  Consider using the launcher from prior PSF versions for back-rev client systems (where the cmd\bat will run outside of the container).
 
 =======
 Submit your own fixup(s) to the community:

@@ -101,7 +101,7 @@ void InitializeConfiguration()
         }
         catch (...)
         {
-            Log(LogLevel_Exception, L"[%s%d] ERROR Reading config.json:  MFRTest in std options.", g_MfrModuleName, 0);
+            Log(LogLevel_Exception, L"[%s%d] ERROR Reading PsfConfig.json:  MFRTest in std options.", g_MfrModuleName, 0);
         }
 
         try
@@ -162,7 +162,7 @@ void InitializeConfiguration()
         }
         catch (...)
         {
-            Log(LogLevel_Exception, L"[%s%d] ERROR Reading config.json:  MFRTest in overrideLocalRedirections.", g_MfrModuleName, 0);
+            Log(LogLevel_Exception, L"[%s%d] ERROR Reading PsfConfig.json:  MFRTest in overrideLocalRedirections.", g_MfrModuleName, 0);
         }
 
         try
@@ -221,7 +221,7 @@ void InitializeConfiguration()
 
         catch (...)
         {
-            Log(LogLevel_Exception, L"[%s%d] ERROR Reading config.json:  MFRTest in overrideTraditionalRedirections.", g_MfrModuleName, 0);
+            Log(LogLevel_Exception, L"[%s%d] ERROR Reading PsfConfig.json:  MFRTest in overrideTraditionalRedirections.", g_MfrModuleName, 0);
         }
 
         if (LogLevel_DebugMaximum <= g_JsonDebugLevel)

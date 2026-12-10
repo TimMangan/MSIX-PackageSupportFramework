@@ -18,7 +18,7 @@ TRACELOGGING_DEFINE_PROVIDER(
 extern "C" {
 
     // This is a useful "fixup" for debugging other fixups. When loaded, it will hold the process until a debugger is
-    // attached. This is typically most useful when scoped to PsfLauncher.* in config.json. This will hold the process on
+    // attached. This is typically most useful when scoped to PsfLauncher.* in PsfConfig.json. This will hold the process on
     // initial launch, at which point the debugger can be attached and set up to debug child processes. E.g. your config
     // file might look something like:
     //

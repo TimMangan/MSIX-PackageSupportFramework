@@ -1,6 +1,6 @@
 # DynamicLibrary Fixup
 When injected into a process, the DynamicLibraryFixup supports the ability to:
-> * Define mappings between dll name and location within the package in the Config.Json file.
+> * Define mappings between dll name and location within the package in the PsfConfig.Json file.
 > * Ensure that the named dll will be found within the package anytime the application tries to load the dll.
 
 There are a bunch of reasons that the traditional ways of apps locating their dlls fail under MSIX.

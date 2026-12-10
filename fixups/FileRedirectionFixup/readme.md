@@ -374,7 +374,7 @@ If the remainder of the path matches the pattern, then the redirection kicks in 
 > * The application makes an attempt to create the file `log.txt`
 > * The normalized path is `C:\Program Files\WindowsApps\Contoso.App_1.0.0.0_x64__wgeqdkkx372wm\VFS\ProgramFilesX64\Contoso\App\log.txt`
 > * The path gets de-virtualized to `C:\Program Files\Contoso\App\log.txt`
-> * The `config.json` includes a `knownFolders` redirection rule `[FOLDERID_ProgramFilesX64, "Contoso\App", ".*\.txt", "FOLDERID_LocalAppData","false"]`
+> * The `PsfConfig.json` includes a `knownFolders` redirection rule `[FOLDERID_ProgramFilesX64, "Contoso\App", ".*\.txt", "FOLDERID_LocalAppData","false"]`
 > * This expands to the rule `base=C:\Program Files\Contoso\App, pattern=.*\.txt`, "C:\Users\Username\AppData\Local", "false" ]
 > * The de-virtualized path "starts with" the base path of this rule. This leaves `log.txt` as the candidate for pattern matching
 > * `log.txt` _does_ match the pattern `.*\.txt` and therefore the create file attempt _will_ get redirected to the user appdata local area.

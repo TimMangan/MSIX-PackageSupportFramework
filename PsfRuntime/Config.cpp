@@ -214,7 +214,7 @@ static struct  JSON_HANDLER
     std::vector<std::variant<json_object_impl*, json_array_impl*>> state_stack;
     std::string object_key;
 
-    // When non-empty, provides a more useful error message displayed to the user for invalid config.json files
+    // When non-empty, provides a more useful error message displayed to the user for invalid PsfConfig.json files
     std::string error_message;
 
     bool enableReportError{ true };
@@ -230,23 +230,26 @@ const psf::json_value* GetConfigProcesses()
     return g_Processes;
 }
 
-void load_json()
+
+// Return of true/false only indicates if we located the config file.
+bool load_NamedJson(const wchar_t* configFileName)
 {
+    bool bret = false;
 #pragma warning(suppress:4996) // Nonsense warning; _wfopen is perfectly safe
-    auto file = _wfopen((g_PackageRootPath / L"config.json").c_str(), L"rb, ccs=UTF-8");
+    auto file = _wfopen((g_PackageRootPath / configFileName).c_str(), L"rb, ccs=UTF-8");
     if (!file)
     {
-        Log(LogLevel_Launching, L"[%s%d] Config.json not found in root of package %ls, look elsewhere.", g_PsfRunTimeName, 0, g_PackageRootPath.c_str());
+        Log(LogLevel_Launching, L"[%s%d] %s not found in root of package %ls, look elsewhere.", g_PsfRunTimeName, 0, configFileName, g_PackageRootPath.c_str());
         ///Check folder with application, then everyhwere in package if needed
 #pragma warning(suppress:4996) // Nonsense warning; _wfopen is perfectly safe
-        file = _wfopen((g_CurrentExecutable.parent_path() / L"config.json").c_str(), L"rb, ccs=UTF-8");
+        file = _wfopen((g_CurrentExecutable.parent_path() / configFileName).c_str(), L"rb, ccs=UTF-8");
         if (file)
         {
-            Log(LogLevel_Launching, L"[%s%d] Config.json found in executable folder of package %ls", g_PsfRunTimeName, 0, g_PackageRootPath.c_str());
+            Log(LogLevel_Launching, L"[%s%d] %s found in executable folder of package %ls", g_PsfRunTimeName, 0, configFileName, g_PackageRootPath.c_str());
         }
         else
         {
-            Log(LogLevel_Launching, L"[%s%d] Config.json not found in executable folder of package %ls, continue looking elsewhere.", g_PsfRunTimeName, 0, g_PackageRootPath.c_str());
+            Log(LogLevel_Launching, L"[%s%d] %s not found in executable folder of package %ls, continue looking elsewhere.", g_PsfRunTimeName, 0, configFileName, g_PackageRootPath.c_str());
             // If not in those two locations, must check everywhere in package.
             for (auto& dentry : std::filesystem::recursive_directory_iterator(g_PackageRootPath))
             {
@@ -254,7 +257,7 @@ void load_json()
                 {
                     if (dentry.is_regular_file())
                     {
-                        if (dentry.path().filename().compare(L"config.json") == 0)
+                        if (dentry.path().filename().compare(configFileName) == 0)
                         {
                             Log(LogLevel_Launching, L"[%s%d] Found config at: %ls", g_PsfRunTimeName, 0, dentry.path().c_str());
 #pragma warning(suppress:4996) // Nonsense warning; _wfopen is perfectly safe
@@ -265,7 +268,7 @@ void load_json()
                 }
                 catch (...)
                 {
-                    Log(LogLevel_Exception, L"[%s%d] Non-fatal error enumerating directories while looking for config.json." ,g_PsfRunTimeName,0);
+                    Log(LogLevel_Exception, L"[%s%d] Non-fatal error enumerating directories while looking for %s." ,g_PsfRunTimeName,0, configFileName);
                 }
             }
         }
@@ -285,7 +288,7 @@ void load_json()
         if (result.IsError())
         {
             std::stringstream msgStream;
-            msgStream << "Error occurred when parsing config.json\n";
+            msgStream << "Error occurred when parsing " << configFileName << "\n";
             if (g_JsonHandler.error_message.empty())
             {
                 msgStream << "Error: " << rapidjson::GetParseError_En(result.Code()) << "\n";
@@ -299,7 +302,7 @@ void load_json()
         }
         else if (!g_JsonHandler.root)
         {
-            throw std::runtime_error("config.json has no contents");
+            throw std::runtime_error(std::string("Config file '") + narrow(configFileName) + "' has no contents");
         }
         else
         {
@@ -318,23 +321,23 @@ void load_json()
                 }
                 else
                 {
-                    Log(LogLevel_Exception, L"[%s%d]Config.json root object not found in package %ls", g_PsfRunTimeName, 0, g_PackageRootPath.c_str());
+                    Log(LogLevel_Exception, L"[%s%d] %s root object not found in package %ls", g_PsfRunTimeName, 0, configFileName, g_PackageRootPath.c_str());
                     ; // Leave at default
                 }
 #endif
-
+                bret = true;
             }
             catch (...)
             {
-                Log(LogLevel_Exception, L"[%s%d]Config.json exception getting root object from package %ls", g_PsfRunTimeName, 0, g_PackageRootPath.c_str());
+                Log(LogLevel_Exception, L"[%s%d] %s exception getting root object from package %ls", g_PsfRunTimeName, 0, configFileName, g_PackageRootPath.c_str());
                 ; // Leave at default
             }
         }
     }
     else
     {
-        Log(LogLevel_Exception, L"[%s%d]Config.json not found in package %ls", g_PsfRunTimeName, 0, g_PackageRootPath.c_str());
-        PSFReportError(L"Config.json not found in package. Unable to configure the PSF.");
+        Log(LogLevel_Exception, L"[%s%d] %s not found in package %ls", g_PsfRunTimeName, 0, configFileName, g_PackageRootPath.c_str());
+        PSFReportError( (std::wstring(configFileName) + L" not found in package. Unable to configure the PSF.").c_str());
     }
     assert(g_JsonHandler.state_stack.empty());
 
@@ -371,11 +374,21 @@ void load_json()
         Log(LogLevel_Launching, L"[%s%d] No Processes to match; no fixups to load.", g_PsfRunTimeName, 0);
     }
 
-    // Permit ReportError disabling iff basic config.json parse succeeded
+    // Permit ReportError disabling iff basic PsfConfig.json parse succeeded
     auto enableReportError = g_JsonHandler.root->as_object().try_get("enableReportError");
     if (enableReportError)
     {
         g_JsonHandler.enableReportError = enableReportError->as_boolean().get();
+    }
+    return bret;
+}
+
+void load_json()
+{
+    // Use the new name, but I suppose we should still support the old name for backwards compatibility, even if it should never happen.
+    if (load_NamedJson(L"PsfConfig.json") == false)
+    {
+        load_NamedJson(L"config.json");
     }
 }
 

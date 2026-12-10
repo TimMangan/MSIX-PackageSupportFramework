@@ -1,6 +1,6 @@
 # Env Var Fixup
 When injected into a process, the EnvVarFixup supports the ability to:
-> * Define environment variables in the Config.Json file.
+> * Define environment variables in the PsfConfig.Json file.
 > * Specify that a named environment variable should be extracted from the application
 > * hive registry.
 

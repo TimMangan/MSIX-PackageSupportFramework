@@ -119,7 +119,7 @@ void InitializeConfiguration()
                             }
                             catch (...)
                             {
-                                Log(LogLevel_Exception, L"[R0] RegLegacyFixups:      EXCEPTION: reading ModifyKeyAccess hive from config.json.");
+                                Log(LogLevel_Exception, L"[R0] RegLegacyFixups:      EXCEPTION: reading ModifyKeyAccess hive from PsfConfig.json.");
                             }
                             try
                             {
@@ -133,7 +133,7 @@ void InitializeConfiguration()
                             }
                             catch (...)
                             {
-                                Log(LogLevel_Exception, L"[R0] RegLegacyFixups:      EXCEPTION: reading ModifyKeyAccess patterns from config.json.");
+                                Log(LogLevel_Exception, L"[R0] RegLegacyFixups:      EXCEPTION: reading ModifyKeyAccess patterns from PsfConfig.json.");
                             }
                             try
                             {
@@ -166,7 +166,7 @@ void InitializeConfiguration()
                             }
                             catch (...)
                             {
-                                Log(LogLevel_Exception, L"[R0] RegLegacyFixups:      EXCEPTION: reading ModifyKeyAccess access from config.json.");
+                                Log(LogLevel_Exception, L"[R0] RegLegacyFixups:      EXCEPTION: reading ModifyKeyAccess access from PsfConfig.json.");
                             }
                             specItem.remediationRecords.push_back(recordItem);
                         }
@@ -199,7 +199,7 @@ void InitializeConfiguration()
                             }
                             catch (...)
                             {
-                                Log(LogLevel_Exception, L"[R0] RegLegacyFixups:      EXCEPTION: reading FakeDelete hive from config.json.");
+                                Log(LogLevel_Exception, L"[R0] RegLegacyFixups:      EXCEPTION: reading FakeDelete hive from PsfConfig.json.");
                             }
                             try
                             {
@@ -213,7 +213,7 @@ void InitializeConfiguration()
                             }
                             catch (...)
                             {
-                                Log(LogLevel_Exception, L"[R0] RegLegacyFixups:      EXCEPTION: reading FakeDelete patterns from config.json.");
+                                Log(LogLevel_Exception, L"[R0] RegLegacyFixups:      EXCEPTION: reading FakeDelete patterns from PsfConfig.json.");
                             }
 
                             specItem.remediationRecords.push_back(recordItem);
@@ -256,7 +256,7 @@ void InitializeConfiguration()
                             }
                             catch (...)
                             {
-                                Log(LogLevel_Exception, L"[R0] RegLegacyFixups:      EXCEPTION: reading DeletionMarker hive from config.json.");
+                                Log(LogLevel_Exception, L"[R0] RegLegacyFixups:      EXCEPTION: reading DeletionMarker hive from PsfConfig.json.");
                             }
 
                             try
@@ -266,7 +266,7 @@ void InitializeConfiguration()
                             }
                             catch (...)
                             {
-                                Log(LogLevel_Exception, L"[R0] RegLegacyFixups:      EXCEPTION: reading DeletionMarker hive from config.json.");
+                                Log(LogLevel_Exception, L"[R0] RegLegacyFixups:      EXCEPTION: reading DeletionMarker hive from PsfConfig.json.");
                             }
 
                             try
@@ -280,7 +280,7 @@ void InitializeConfiguration()
                             }
                             catch (...)
                             {
-                                Log(LogLevel_Exception, L"[R0] RegLegacyFixups:      EXCEPTION: reading DeletionMarker patterns from config.json.");
+                                Log(LogLevel_Exception, L"[R0] RegLegacyFixups:      EXCEPTION: reading DeletionMarker patterns from PsfConfig.json.");
                             }
                             specItem.remediationRecords.push_back(recordItem);
                         }
@@ -296,7 +296,7 @@ void InitializeConfiguration()
                             }
                             catch (...)
                             {
-                                Log(LogLevel_Exception, L"[R0] RegLegacyFixups:      EXCEPTION: reading JavaBlocker majorVersion from config.json.");
+                                Log(LogLevel_Exception, L"[R0] RegLegacyFixups:      EXCEPTION: reading JavaBlocker majorVersion from PsfConfig.json.");
                             }
                             try
                             {
@@ -305,7 +305,7 @@ void InitializeConfiguration()
                             }
                             catch (...)
                             {
-                                Log(LogLevel_Exception, L"[R0] RegLegacyFixups:      EXCEPTION: reading JavaBlocker minorVersion from config.json.");
+                                Log(LogLevel_Exception, L"[R0] RegLegacyFixups:      EXCEPTION: reading JavaBlocker minorVersion from PsfConfig.json.");
                             }
                             try
                             {
@@ -314,14 +314,14 @@ void InitializeConfiguration()
                             }
                             catch (...)
                             {
-                                Log(LogLevel_Exception, L"[R0] RegLegacyFixups:      EXCEPTION: reading JavaBlocker updateVersion from config.json.");
+                                Log(LogLevel_Exception, L"[R0] RegLegacyFixups:      EXCEPTION: reading JavaBlocker updateVersion from PsfConfig.json.");
                             }
                             Log(LogLevel_DebugBasic, L"[R0] RegLegacyFixups:      MaxVersion Allowed: %d.%dU%d\n", recordItem.javaBlocker.majorVersion, recordItem.javaBlocker.minorVersion, recordItem.javaBlocker.updateVersion );
                             specItem.remediationRecords.push_back(recordItem);
                         }
                         else
                         {
-                            LogString(LogLevel_DebugBasic, L"R",0, L"RegLegacyFixups:      Have unknown type from config.json", type.data());
+                            LogString(LogLevel_DebugBasic, L"R",0, L"RegLegacyFixups:      Have unknown type from PsfConfig.json", type.data());
                         }
                     }
                     g_regRemediationSpecs.push_back(specItem);

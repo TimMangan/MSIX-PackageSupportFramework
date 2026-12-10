@@ -52,7 +52,7 @@ int launcher_main(PCWSTR wargs, int cmdShow) noexcept try
     //psf::wait_for_debugger();
 
     auto appConfig = PSFQueryCurrentAppLaunchConfig(true);
-    THROW_HR_IF_MSG(ERROR_NOT_FOUND, !appConfig, "Error: could not find matching appid in config.json and appx manifest");
+    THROW_HR_IF_MSG(ERROR_NOT_FOUND, !appConfig, "Error: could not find matching appid in PsfConfig.json and appx manifest");
 
 
 #ifdef _DEBUG 

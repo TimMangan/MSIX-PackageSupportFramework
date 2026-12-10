@@ -496,7 +496,7 @@ void InitializeConfiguration()
                     }
                     catch (...)
                     {
-                        Log(LogLevel_Exception, "[%s%d]*** Bad entry in knownFolders of config.json FileRedirectionFixup***", g_FrfModuleName, 0);
+                        Log(LogLevel_Exception, "[%s%d]*** Bad entry in knownFolders of PsfConfig.json FileRedirectionFixup***", g_FrfModuleName, 0);
                     }
                 }
             }
