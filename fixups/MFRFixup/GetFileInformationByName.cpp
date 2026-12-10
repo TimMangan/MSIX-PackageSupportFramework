@@ -104,6 +104,10 @@ BOOL WINAPI GetFileInformationByNameFixup(PCWSTR fileName, int fileInformationCl
             ::SetLastError(lastError);
             return FALSE;
         }
+        else
+        {
+            Log(LogLevel_DebugBasic, L"[%s%d] GetFileInformationByNameFixup: Reentrancy guard is active or fileName is null, calling original GetFileInformationByName", g_MfrModuleName, dllInstance);
+        }
     }
     LOGGED_CATCHHANDLER_MIN(LogLevel_Exception, g_MfrModuleName, dllInstance, L"GetFileInformationByNameFixup")
 
