@@ -71,11 +71,11 @@ BOOL __stdcall CopyFileExFixup(
     auto guard = g_reentrancyGuard.enter();
     try
     {
+        LogString(LogLevel_DebugBasic, g_MfrModuleName, dllInstance, L"CopyFileExFixup from", existingFileName);
+        LogString(LogLevel_DebugBasic, g_MfrModuleName, dllInstance, L"CopyFileExFixup to", newFileName);
+        Log(LogLevel_DebugBasic, L"[%s%d] CopyFileExFixup FailIfExists 0x%x", g_MfrModuleName, dllInstance, copyFlags);
         if (guard)
         {
-            LogString(LogLevel_DebugBasic, g_MfrModuleName, dllInstance, L"CopyFileExFixup from", existingFileName);
-            LogString(LogLevel_DebugBasic, g_MfrModuleName, dllInstance, L"CopyFileExFixup to", newFileName);
-            Log(LogLevel_DebugBasic, L"[%s%d] CopyFileExFixup FailIfExists 0x%x", g_MfrModuleName, dllInstance, copyFlags);
 
             std::wstring wExistingFileName = widen(existingFileName);
             std::wstring wNewFileName = widen(newFileName);
@@ -352,7 +352,10 @@ BOOL __stdcall CopyFileExFixup(
                 WRAPPER_COPYFILEEX(usePathExisting, usePathNew, copyFlags);
             }
         }
-
+        else         
+        {
+            Log(LogLevel_DebugBasic, L"[%s%d] CopyFileExFixup: Reentrancy guard is active, calling original CopyFileEx", g_MfrModuleName, dllInstance);
+        }
     }
     // Fall back to assuming no redirection is necessary if exception
     LOGGED_CATCHHANDLER_MIN(LogLevel_DebugBasic, g_MfrModuleName, dllInstance, L"CopyFileExFixup")

@@ -129,11 +129,11 @@ BOOL __stdcall CopyFileFixup(_In_ const CharT* existingFileName, _In_ const Char
     auto guard = g_reentrancyGuard.enter();
     try
     {
+        LogString(LogLevel_DebugBasic, g_MfrModuleName, dllInstance, L"CopyFileFixup from", existingFileName);
+        LogString(LogLevel_DebugBasic, g_MfrModuleName, dllInstance, L"CopyFileFixup   to", newFileName);
+        Log(LogLevel_DebugBasic, L"[%s%d] CopyFileFixup FailIfExists %d", g_MfrModuleName, dllInstance, failIfExists);
         if (guard)
         {
-            LogString(LogLevel_DebugBasic, g_MfrModuleName, dllInstance, L"CopyFileFixup from", existingFileName);
-            LogString(LogLevel_DebugBasic, g_MfrModuleName, dllInstance, L"CopyFileFixup   to", newFileName);
-            Log(LogLevel_DebugBasic, L"[%s%d] CopyFileFixup FailIfExists %d", g_MfrModuleName, dllInstance, failIfExists);
 
             std::wstring wExistingFileName = widen(existingFileName);
             std::wstring wNewFileName = widen(newFileName);
@@ -479,6 +479,10 @@ BOOL __stdcall CopyFileFixup(_In_ const CharT* existingFileName, _In_ const Char
                 retfinal = WRAPPER_COPYFILE(usePathExisting, usePathNew, failIfExists, dllInstance);
                 return retfinal;
             }
+        }
+        else
+        { 
+            Log(LogLevel_DebugBasic, L"[%s%d] CopyFileFixup: Reentrancy guard is active, calling original CopyFile", g_MfrModuleName, dllInstance);
         }
     }
     // Fall back to assuming no redirection is necessary if exception

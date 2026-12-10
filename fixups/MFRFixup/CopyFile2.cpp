@@ -67,10 +67,10 @@ HRESULT __stdcall CopyFile2Fixup(
     auto guard = g_reentrancyGuard.enter();
     try
     {
+        LogString(LogLevel_DebugBasic, g_MfrModuleName, dllInstance, L"CopyFile2Fixup from", existingFileName);
+        LogString(LogLevel_DebugBasic, g_MfrModuleName, dllInstance, L"CopyFile2Fixup to", newFileName);
         if (guard)
         {
-            LogString(LogLevel_DebugBasic, g_MfrModuleName, dllInstance, L"CopyFile2Fixup from", existingFileName);
-            LogString(LogLevel_DebugBasic, g_MfrModuleName, dllInstance, L"CopyFile2Fixup to", newFileName);
 
             std::wstring wExistingFileName = widen(existingFileName);
             std::wstring wNewFileName = widen(newFileName);
@@ -348,6 +348,10 @@ HRESULT __stdcall CopyFile2Fixup(
 
                 WRAPPER_COPYFILE2(usePathExisting, usePathNew, extendedParameters);
             }
+        }
+        else
+        {
+            Log(LogLevel_DebugBasic, L"[%s%d] CopyFile2Fixup: Reentrancy guard is active, calling original CopyFile2", g_MfrModuleName, dllInstance);
         }
     }
     // Fall back to assuming no redirection is necessary if exception
