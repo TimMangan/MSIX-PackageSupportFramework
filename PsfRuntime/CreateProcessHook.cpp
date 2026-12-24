@@ -795,8 +795,7 @@ BOOL WINAPI CreateProcessWithPsfRunDll(
             {
                 if (dentry.path().filename().compare(psf::wrun_dll_name) == 0)
                 {
-                    static const auto altDirPathToPsfRuntime = dentry.path().filename().wstring();
-                    RunDllExePath = altDirPathToPsfRuntime.c_str();
+                    RunDllExePath = dentry.path().wstring();
                     LogString(LogLevel_DebugBasic, g_PsfRunTimeName, g_CreateProcessInterceptInstance, L"\tCreateProcessWithPsfRunDll: Found match as %s", RunDllExePath.c_str());
                     break;
                 }
