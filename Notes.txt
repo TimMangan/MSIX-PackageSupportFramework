@@ -19,6 +19,14 @@ ideas:
 	1) EndScript should support check on return code, but what it should do is to clear the tatoo on runonce having been done.
 	2) Actually, maybe start should also clear the tatoo on error.
 
+v.Next:
+    * MfrFixup: PR 32:  Generalized support for requests in MfrFixup that use shortnames.  Previously, we only worried about certain folders known to be an issue.
+			  The PR also contains an adjustment to the algorithm to determine if a CreateFile request might result in a file being written/modified.
+			  The PR also adds a new intercept: GetFileByName.
+	* MfrFixup: Additional adjustment to the algorithm to determine if the call is for file modification.  PR32 was overly agressive in this respect.
+	* All: Rename of the config.json file to PsfConfig.json.  The name conflict was causing an issue with certain applications.
+	* MfrFixup: Delete file should attempt deletion of a native file request if it maps to a folder marked excluded in the mappings.
+
 v.2026.11.14:
 	* MfrFixup: Changed the redirection logic for the Windows Logs and Spool folders to be redirected to the local redirection area rather than the package redirection area.  
 	  This is to allow software inside the container to write to locations such that outside applications to access these files, such as log viewers and print spoolers.

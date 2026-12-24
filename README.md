@@ -123,7 +123,7 @@ Because PSF uses json files for the configuration you will need to convert the x
 
 To convert an xml configuration to json please use msxsl.exe located in the xmlToJsonConverter folder to convert your xml configuration to json.  Here is an example command.
 
-`msxsl.exe [location of your xml file] -format.xsl -o config.json`
+`msxsl.exe [location of your xml file] -format.xsl -o PsfConfig.json`
 
 ## Data/Telemetry
 While the source code retains telemetry interfaces to collect and send telemetry to Microsoft (if enabled), this build of the source disables all telemetry. 
