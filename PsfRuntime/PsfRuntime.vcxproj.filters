@@ -49,6 +49,7 @@
   <ItemGroup>
     <None Include="PsfRuntime.def" />
     <None Include="readme.md" />
+    <None Include="packages.config" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="JsonConfig.h">
