@@ -637,7 +637,7 @@ BOOL Cow(Json_Debug_Levels debugRequestLevel, std::wstring from, std::wstring to
 bool IsCreateForChange(DWORD desiredAccess, DWORD creationDisposition, DWORD flagsAndAttributes)
 {
     // Check desiredAccess versus Generic Access Rights (ACCESS_MASK) values
-    if ((desiredAccess & (GENERIC_WRITE | GENERIC_ALL ) != 0)
+    if ((desiredAccess & (GENERIC_WRITE | GENERIC_ALL )) != 0)
     {
         return true;
     }
@@ -659,7 +659,7 @@ bool IsCreateForChange(DWORD desiredAccess, DWORD creationDisposition, DWORD fla
     if ((desiredAccess & MAXIMUM_ALLOWED) != 0)
     {
         return true;
-    })
+    }
 
     // Composite masks must not be tested with a plain AND: FILE_GENERIC_WRITE contains STANDARD_RIGHTS_WRITE
     // (== READ_CONTROL) and SYNCHRONIZE, FILE_ALL_ACCESS contains all read bits. Testing them with "& != 0"

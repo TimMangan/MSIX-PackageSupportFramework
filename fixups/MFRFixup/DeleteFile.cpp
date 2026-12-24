@@ -70,12 +70,13 @@ BOOL __stdcall DeleteFileFixup(_In_ const CharT* pathName) noexcept
             if (!MFRConfiguration.Ilv_Aware)
             {
                 // This get is inherently a write operation in all cases.
-                // There is no need to COW, just create the redirected folder, but may need to create parent folders first.
+                 Log(LogLevel_DebugMaximum, "[%s%d] DeleteFileFixup: Non ILV mode", g_MfrModuleName, dllInstance);
 
                 switch (cohorts.file_mfr.Request_MfrPathType)
                 {
                 case mfr::mfr_path_types::in_native_area:
-                    if (cohorts.map.Valid_mapping == mfr::mfr_enabled_types::enabled && 
+                    Log(LogLevel_DebugMaximum, "[%s%d] DeleteFileFixup: Request was in native area case", g_MfrModuleName, dllInstance);
+                    if (cohorts.map.Valid_mapping == mfr::mfr_enabled_types::enabled &&
                         cohorts.map.RedirectionFlags == mfr::mfr_redirect_flags::prefer_redirection_local)
                     {
                         // try the request path, which must be the local redirected version by definition, and then a package equivalent
@@ -94,20 +95,28 @@ BOOL __stdcall DeleteFileFixup(_In_ const CharT* pathName) noexcept
 #endif
                             return retfinal;
                         }
-                        else if (PathExists(cohorts.WsPackage.c_str()))
-                        {
-                            retfinal = FALSE;
-                            SetLastError(ERROR_ACCESS_DENIED);
-                            Log(LogLevel_DebugBasic, "[%s%d] DeleteFileFixup: Setting return code to ERROR_ACCESS_DENIED.", g_MfrModuleName, dllInstance);
-                            return retfinal;
-                        }
                         else
                         {
-                            // There isn't such a file anywhere. 
-                            retfinal = FALSE;
-                            SetLastError(ERROR_FILE_NOT_FOUND);  // not important if PATH or FILE not found.
-                            Log(LogLevel_DebugBasic, "[%s%d] DeleteFileFixup: Setting return code to ERROR_FILE_NOT_FOUND.", g_MfrModuleName, dllInstance);
-                            return retfinal;
+                            if (cohorts.map.IsAnExclusionToRedirect == mfr::mfr_exclusion_types::excluded)
+                            {
+                                // The app made a request to delete a file using the native path, and that path is excluded from redirection.  So we will let the original call go through to delete the file in the native area.
+                                Log(LogLevel_DebugBasic, "[%s%d] DeleteFileFixup: native/local/excluded Using requested path via passthru", g_MfrModuleName, dllInstance);
+                            }
+                            else if (PathExists(cohorts.WsPackage.c_str()))
+                            {
+                                retfinal = FALSE;
+                                SetLastError(ERROR_ACCESS_DENIED);
+                                Log(LogLevel_DebugBasic, "[%s%d] DeleteFileFixup: native/local/notExcluded/Exists Setting return code to ERROR_ACCESS_DENIED.", g_MfrModuleName, dllInstance);
+                                return retfinal;
+                            }
+                            else
+                            {
+                                // There isn't such a file anywhere. 
+                                retfinal = FALSE;
+                                SetLastError(ERROR_FILE_NOT_FOUND);  // not important if PATH or FILE not found.
+                                Log(LogLevel_DebugBasic, "[%s%d] DeleteFileFixup:native/local/notExcluded/NotExists Setting return code to ERROR_FILE_NOT_FOUND.", g_MfrModuleName, dllInstance);
+                                return retfinal;
+                            }
                         }
                     }
                     else if (cohorts.map.Valid_mapping == mfr::mfr_enabled_types::enabled &&
@@ -125,7 +134,7 @@ BOOL __stdcall DeleteFileFixup(_In_ const CharT* pathName) noexcept
                         {
                             retfinal = FALSE;
                             SetLastError(ERROR_ACCESS_DENIED);
-                            Log(LogLevel_DebugBasic, "[%s%d] DeleteFileFixup: Setting return code to ERROR_ACCESS_DENIED.", g_MfrModuleName, dllInstance);
+                            Log(LogLevel_DebugBasic, "[%s%d] DeleteFileFixup: enabled/containerizedOrPackageVFS/exits Setting return code to ERROR_ACCESS_DENIED.", g_MfrModuleName, dllInstance);
                             return retfinal;
                         }
                         else if (cohorts.NativeIsValidOptionInScenario &&
@@ -142,6 +151,7 @@ BOOL __stdcall DeleteFileFixup(_In_ const CharT* pathName) noexcept
                     }
                     break;
                 case mfr::mfr_path_types::in_package_pvad_area:
+                    Log(LogLevel_DebugMaximum, "[%s%d] DeleteFileFixup: Request was in pvad area case", g_MfrModuleName, dllInstance);
                     if (cohorts.map.Valid_mapping == mfr::mfr_enabled_types::enabled)
                     {
                         //// try the redirected path, then package (COW), then don't need native.
@@ -155,7 +165,7 @@ BOOL __stdcall DeleteFileFixup(_In_ const CharT* pathName) noexcept
                         {
                             retfinal = FALSE;
                             SetLastError(ERROR_ACCESS_DENIED);
-                            Log(LogLevel_DebugBasic, "[%s%d] DeleteFileFixup: Ssetting return code to ERROR_ACCESS_DENIED.", g_MfrModuleName, dllInstance);
+                            Log(LogLevel_DebugBasic, "[%s%d] DeleteFileFixup: pvad/enabled/exists Setting return code to ERROR_ACCESS_DENIED.", g_MfrModuleName, dllInstance);
                             return retfinal;
                         }
                         else
@@ -163,12 +173,13 @@ BOOL __stdcall DeleteFileFixup(_In_ const CharT* pathName) noexcept
                             // There isn't such a file anywhere.
                             retfinal = false;
                             SetLastError(ERROR_FILE_NOT_FOUND); // doesn't matter if path or file not found.
-                            Log(LogLevel_DebugBasic, "[%s%d] DeleteFileFixup: Ssetting return code to ERROR_FILE_NOT_FOUND.", g_MfrModuleName, dllInstance);
+                            Log(LogLevel_DebugBasic, "[%s%d] DeleteFileFixup: pvad/enabled/NotExists Setting return code to ERROR_FILE_NOT_FOUND.", g_MfrModuleName, dllInstance);
                             return retfinal;
                         }
                     }
                     break;
                 case mfr::mfr_path_types::in_package_vfs_area:
+                    Log(LogLevel_DebugMaximum, "[%s%d] DeleteFileFixup: Request was in VFS area case", g_MfrModuleName, dllInstance);
                     if (cohorts.map.Valid_mapping == mfr::mfr_enabled_types::enabled &&
                         cohorts.map.RedirectionFlags == mfr::mfr_redirect_flags::prefer_redirection_local)
                     {
@@ -183,7 +194,7 @@ BOOL __stdcall DeleteFileFixup(_In_ const CharT* pathName) noexcept
                         {
                             retfinal = false;
                             SetLastError(ERROR_ACCESS_DENIED);
-                            Log(LogLevel_DebugBasic, "[%s%d] DeleteFileFixup: Setting return code to ERROR_ACCESS_DENIED.", g_MfrModuleName, dllInstance);
+                            Log(LogLevel_DebugBasic, "[%s%d] DeleteFileFixup: vfs/local/exists Setting return code to ERROR_ACCESS_DENIED.", g_MfrModuleName, dllInstance);
                             return retfinal;
                         }
                         else
@@ -191,7 +202,7 @@ BOOL __stdcall DeleteFileFixup(_In_ const CharT* pathName) noexcept
                             // There isn't such a file anywhere.  
                             retfinal = false;
                             SetLastError(ERROR_FILE_NOT_FOUND); // not important if file or path
-                            Log(LogLevel_DebugBasic, "[%s%d] DeleteFileFixup: Setting return code to ERROR_FILE_NOT_FOUND.", g_MfrModuleName, dllInstance);
+                            Log(LogLevel_DebugBasic, "[%s%d] DeleteFileFixup: vfs/local/NotExists Setting return code to ERROR_FILE_NOT_FOUND.", g_MfrModuleName, dllInstance);
                             return retfinal;
                         }
                     }
@@ -210,7 +221,7 @@ BOOL __stdcall DeleteFileFixup(_In_ const CharT* pathName) noexcept
                         {
                             retfinal = FALSE;
                             SetLastError(ERROR_ACCESS_DENIED);
-                            Log(LogLevel_DebugBasic, "[%s%d] DeleteFileFixup: Setting return code to ERROR_ACCESS_DENIED.", g_MfrModuleName, dllInstance);
+                            Log(LogLevel_DebugBasic, "[%s%d] DeleteFileFixup: IfVfs/local/exists Setting return code to ERROR_ACCESS_DENIED.", g_MfrModuleName, dllInstance);
                             return retfinal;
                         }
                         else if (cohorts.NativeIsValidOptionInScenario &&
@@ -223,11 +234,13 @@ BOOL __stdcall DeleteFileFixup(_In_ const CharT* pathName) noexcept
                         {
                             retfinal = FALSE;
                             SetLastError(ERROR_FILE_NOT_FOUND);
-                            Log(LogLevel_DebugBasic, "[%s%d] DeleteFileFixup: Setting return code to ERROR_FILE_NOT_FOUND.", g_MfrModuleName, dllInstance);
+                            Log(LogLevel_DebugBasic, "[%s%d] DeleteFileFixup: IfVfs/local/NotExists Setting return code to ERROR_FILE_NOT_FOUND.", g_MfrModuleName, dllInstance);
                             return retfinal;
                         }
                     }
                     break;
+                case mfr::mfr_path_types::in_redirection_area_writablepackageroot:
+                    Log(LogLevel_DebugMaximum, "[%s%d] DeleteFileFixup: Request was in writablepackageroot area case", g_MfrModuleName, dllInstance);
                     if (cohorts.map.Valid_mapping == mfr::mfr_enabled_types::enabled)
                     {
                         // try the redirected path, then package (COW), then possibly native (Possibly COW).
@@ -241,7 +254,7 @@ BOOL __stdcall DeleteFileFixup(_In_ const CharT* pathName) noexcept
                         {
                             retfinal = FALSE;
                             SetLastError(ERROR_ACCESS_DENIED);
-                            Log(LogLevel_DebugBasic, "[%s%d] DeleteFileFixup: Setting return code to ERROR_ACCESS_DENIED.", g_MfrModuleName, dllInstance);
+                            Log(LogLevel_DebugBasic, "[%s%d] DeleteFileFixup: alsoInPackage Setting return code to ERROR_ACCESS_DENIED.", g_MfrModuleName, dllInstance);
                             return retfinal;
                         }
                         else if (cohorts.NativeIsValidOptionInScenario &&
@@ -255,12 +268,13 @@ BOOL __stdcall DeleteFileFixup(_In_ const CharT* pathName) noexcept
                             // There isn't such a file anywhere.
                             retfinal = FALSE;
                             SetLastError(ERROR_FILE_NOT_FOUND);
-                            Log(LogLevel_DebugBasic, "[%s%d] DeleteFileFixup: Setting return code to ERROR_FILE_NOT_FOUND.", g_MfrModuleName, dllInstance);
+                            Log(LogLevel_DebugBasic, "[%s%d] DeleteFileFixup: nosuchfile Setting return code to ERROR_FILE_NOT_FOUND.", g_MfrModuleName, dllInstance);
                             return retfinal;
                         }
                     }
                     break;
                 case mfr::mfr_path_types::in_redirection_area_other:
+                    Log(LogLevel_DebugMaximum, "[%s%d] DeleteFileFixup: Request was in redirection/other should fallthru case", g_MfrModuleName, dllInstance);
                     break;
                 case mfr::mfr_path_types::is_Protocol:
                 case mfr::mfr_path_types::is_DosSpecial:
@@ -270,18 +284,24 @@ BOOL __stdcall DeleteFileFixup(_In_ const CharT* pathName) noexcept
                 case mfr::mfr_path_types::unsupported_for_intercepts:
                 case mfr::mfr_path_types::unknown:
                 default:
+                    Log(LogLevel_DebugMaximum, "[%s%d] DeleteFileFixup: Request was in all others should fallthru case", g_MfrModuleName, dllInstance);
                     break;
                 }
             }
             else
             {
                 // ILV prefers to delete in package when present
+                Log(LogLevel_DebugMaximum, "[%s%d] DeleteFileFixup: Non ILV mode", g_MfrModuleName, dllInstance);
                 std::wstring usePath = DetermineIlvPathForWriteOperations(LogLevel_DebugIntermediate, cohorts, dllInstance);
                 // Local redirection prep not required for delete
 
                 retfinal = WRAPPER_DELETEFILE(LogLevel_DebugBasic, usePath, dllInstance);
                 return retfinal;
             }
+        }
+        else
+        {
+            Log(LogLevel_DebugBasic, L"[%s%d] DeleteFileFixup: Reentrancy guard is active or fileName is null, calling original DeleteFile", g_MfrModuleName, dllInstance);
         }
     }
     // Fall back to assuming no redirection is necessary if exception
