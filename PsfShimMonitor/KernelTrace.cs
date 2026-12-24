@@ -1221,7 +1221,10 @@ namespace PsfMonitor
         {
             string sValue = "0x" + ((uint)dispo).ToString("x") + " (";
             switch (dispo)
-            { 
+            {
+                case Microsoft.Diagnostics.Tracing.Parsers.Kernel.CreateDisposition.SUPERSEDE:
+                    sValue += "SUPERSEDE";
+                    break;
                 case Microsoft.Diagnostics.Tracing.Parsers.Kernel.CreateDisposition.CREATE_NEW:
                     sValue +=  "CREATE_NEW";
                     break;
@@ -1231,7 +1234,7 @@ namespace PsfMonitor
                 case Microsoft.Diagnostics.Tracing.Parsers.Kernel.CreateDisposition.OPEN_ALWAYS:
                     sValue +=  "OPEN_ALWAYS";
                     break;
-                case Microsoft.Diagnostics.Tracing.Parsers.Kernel.CreateDisposition.OPEN_EXISING:
+                case Microsoft.Diagnostics.Tracing.Parsers.Kernel.CreateDisposition.OPEN_EXISTING:
                     sValue +=  "OPEN_EXISING";
                     break;
                 case Microsoft.Diagnostics.Tracing.Parsers.Kernel.CreateDisposition.TRUNCATE_EXISTING:
