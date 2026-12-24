@@ -234,7 +234,6 @@ const psf::json_value* GetConfigProcesses()
 // Return of true/false only indicates if we located the config file.
 bool load_NamedJson(const wchar_t* configFileName)
 {
-    bool bret = false;
 #pragma warning(suppress:4996) // Nonsense warning; _wfopen is perfectly safe
     auto file = _wfopen((g_PackageRootPath / configFileName).c_str(), L"rb, ccs=UTF-8");
     if (!file)
@@ -325,7 +324,6 @@ bool load_NamedJson(const wchar_t* configFileName)
                     ; // Leave at default
                 }
 #endif
-                bret = true;
             }
             catch (...)
             {
@@ -337,7 +335,7 @@ bool load_NamedJson(const wchar_t* configFileName)
     else
     {
         Log(LogLevel_Exception, L"[%s%d] %s not found in package %ls", g_PsfRunTimeName, 0, configFileName, g_PackageRootPath.c_str());
-        PSFReportError( (std::wstring(configFileName) + L" not found in package. Unable to configure the PSF.").c_str());
+        return false;
     }
     assert(g_JsonHandler.state_stack.empty());
 
@@ -380,15 +378,16 @@ bool load_NamedJson(const wchar_t* configFileName)
     {
         g_JsonHandler.enableReportError = enableReportError->as_boolean().get();
     }
-    return bret;
+    return true;
 }
 
 void load_json()
 {
     // Use the new name, but I suppose we should still support the old name for backwards compatibility, even if it should never happen.
-    if (load_NamedJson(L"PsfConfig.json") == false)
+    if (load_NamedJson(L"PsfConfig.json") == false &&
+        load_NamedJson(L"config.json") == false)
     {
-        load_NamedJson(L"config.json");
+        PSFReportError(L"Neither PsfConfig.json nor config.json found in package. Unable to configure the PSF.");
     }
 }
 
